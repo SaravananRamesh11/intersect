@@ -2,7 +2,7 @@
 
 A phone-first web tool for the twelve BDMs: who to visit today, what to talk about, what was agreed, and proof that the visit happened.
 
-**Status:** data cleaning and the BDM's daily shop list are built. The visit screen, agreed help, the owner code and the manager view are being built next.
+**Status:** data cleaning, the daily shop list, the visit screen, dues and the owner code are built. Following up agreed help and the manager view are being built next.
 
 ## Live link
 
@@ -13,6 +13,13 @@ The first load can take about a minute, because the free server sleeps when idle
 ## Using it
 
 Choose your name to see today's seven shops, each with the reason it is there. "All my shops" shows the whole territory in the same order.
+
+Tap a shop to record the visit: the checklist for that type, any help agreed, money collected and the next order. Then either:
+
+- **Send code to owner.** A popup stands in for the SMS. Enter the code it shows, and the visit is saved as **Confirmed**.
+- **Save as Unconfirmed**, with a reason.
+
+The code lasts 10 minutes and allows 3 tries, and changing any detail cancels it. What you type is kept on the phone until the visit is saved, so a lost signal does not lose it. Because this is a demo, the code is sent back to the BDM's screen for the popup; a real build would send it only to the owner.
 
 ## Run it locally
 
@@ -43,6 +50,8 @@ npm run dev                   # http://localhost:5173
 
 **Never more than five things, and different by type.** You listed seven: last month, what is holding them back, what we will do, more walk-ins, growing sales, collecting, next order.
 
+"Last month" counts as one of the five, but the BDM types nothing for it: June and July billing is shown, with the change. Asking them to type what we already know wastes time at the counter.
+
 | Outlet type | The five | Why |
 |---|---|---|
 | General Trade, Mobile Specialist | last month, holding back, our help, collect, next order | The bulk of the network, and where most shops have gone quiet. Finding the blocker matters most. |
@@ -53,7 +62,9 @@ npm run dev                   # http://localhost:5173
 
 **The owner confirms with a code.** Where three shops share a wall, a code on the owner's phone shows which one the BDM was in. It never blocks saving, because the owner is busy and does not work for you.
 
-**Dues start at zero.** The four files hold no amounts owed, so the tool only shows dues created by orders taken in it.
+**Dues start at zero.** The four files hold no amounts owed, so the tool only shows dues created by orders taken in it. The due date is the visit date plus the shop's credit days, and money collected pays the oldest due first.
+
+**One saved visit per shop per day**, so a double tap cannot book an order twice.
 
 ## Assumptions
 

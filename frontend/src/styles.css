@@ -91,3 +91,72 @@ h2 { font-size: 1.05rem; letter-spacing: -0.01em; overflow-wrap: anywhere; }
 
 .reason { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; border-top: 1px solid var(--line); padding-top: 10px; font-size: 0.85rem; }
 .tag { background: var(--tone-bg); color: var(--tone); border-radius: 6px; padding: 3px 8px; font-weight: 700; font-size: 0.75rem; }
+
+button.shop { display: block; width: 100%; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+button.shop:active { transform: scale(0.99); }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #8fa0ff; outline-offset: 2px; }
+button:disabled { opacity: 0.5; cursor: default; }
+
+.back { background: none; border: 0; color: #fff; opacity: 0.85; font: inherit; font-weight: 600; padding: 0 0 12px; min-height: 36px; cursor: pointer; }
+.appbar h1 { overflow-wrap: anywhere; }
+.sub { opacity: 0.8; font-size: 0.85rem; margin-top: -10px; }
+
+.verdict { margin-top: 8px; font-weight: 700; font-size: 0.9rem; color: var(--muted); }
+.verdict.bad { color: #a14a00; }
+.verdict.good { color: #17663a; }
+.open-help { padding: 12px 14px; margin-bottom: 12px; background: #fff1e3; font-size: 0.9rem; }
+
+.section { padding: 16px 14px; margin-bottom: 12px; }
+.section h2 { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.step { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: #eceefa; color: var(--accent); font-size: 0.85rem; }
+.section .hint { margin: 0 0 10px; }
+
+input, textarea, .section select {
+  width: 100%;
+  min-height: 46px;
+  font: inherit;
+  font-size: 16px; /* smaller makes iPhones zoom */
+  font-weight: 400;
+  padding: 10px 12px;
+  border: 1px solid #cfd2de;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--text);
+}
+.section select { appearance: auto; }
+textarea { resize: vertical; }
+input:disabled { background: var(--bg); }
+.field { display: block; margin-bottom: 10px; }
+.field > span { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.total { align-self: end; margin-bottom: 10px; }
+.total span { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+.total strong { display: block; font-size: 1.3rem; line-height: 46px; }
+
+.help { margin-top: 10px; }
+.question { font-weight: 600; font-size: 0.9rem; margin-bottom: 8px; }
+.segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--bg); border-radius: 12px; padding: 4px; margin-bottom: 10px; }
+.segmented button { min-height: 40px; border: 0; border-radius: 9px; background: none; font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; }
+.segmented button.on { background: var(--surface); color: var(--accent); box-shadow: var(--shadow); }
+
+.section .button { margin-bottom: 8px; }
+.link { background: none; border: 0; color: var(--accent); font: inherit; font-weight: 600; font-size: 0.9rem; min-height: 44px; cursor: pointer; width: 100%; }
+.row { display: flex; }
+.code { text-align: center; font-size: 1.6rem; letter-spacing: 0.5em; }
+.unconfirmed { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 8px; }
+.error { background: #fdecea; color: #b3261e; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 0.9rem; font-weight: 600; }
+
+.badge { display: inline-block; border-radius: 999px; padding: 6px 14px; font-weight: 700; margin-bottom: 10px; }
+.badge.good { background: #e3f5e9; color: #17663a; }
+.badge.warn { background: #fff1e3; color: #a14a00; }
+
+.overlay { position: fixed; inset: 0; background: rgb(10 12 24 / 65%); display: grid; place-items: center; padding: 16px; overflow-y: auto; z-index: 10; }
+.phone { width: 100%; max-width: 360px; max-height: 100%; overflow-y: auto; background: var(--surface); border-radius: 24px; padding: 20px; }
+.demo { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #b3261e; margin-bottom: 6px; }
+.phone .hint { margin: 0 0 10px; }
+.phone dl > div { display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); padding: 8px 0; font-size: 0.9rem; }
+.phone dt { color: var(--muted); }
+.phone dd { text-align: right; font-weight: 600; overflow-wrap: anywhere; }
+.phone dl { margin-bottom: 14px; }
+.big-code { font-size: 2.6rem; font-weight: 800; letter-spacing: 0.3em; text-align: center; margin-bottom: 14px; }
+.performance .detail { margin-top: 4px; font-size: 0.85rem; color: var(--muted); }

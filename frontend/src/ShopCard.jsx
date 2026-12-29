@@ -6,7 +6,7 @@ const LABELS = {
   unvisited: 'Visit due',
 }
 
-export default function ShopCard({ shop, rank }) {
+export default function ShopCard({ shop, rank, onOpen }) {
   // The server sends "Label: detail"; the label is shown as a tag.
   const [first, ...rest] = shop.reason.split(': ')
   let detail = rest.join(': ') || (shop.reason_key === 'unvisited' ? first : '')
@@ -16,7 +16,8 @@ export default function ShopCard({ shop, rank }) {
   }
 
   return (
-    <li className={`card shop ${shop.reason_key}`}>
+    <li>
+      <button type="button" className={`card shop ${shop.reason_key}`} onClick={onOpen}>
       <div className="shop-head">
         <span className="rank">{rank}</span>
         <div className="shop-title">
@@ -31,13 +32,14 @@ export default function ShopCard({ shop, rank }) {
           <span aria-hidden="true">→</span>
           <div><dt>July</dt><dd className={shop.july < shop.june ? 'down' : ''}>{shop.july}</dd></div>
         </dl>
-        <span className="type">{shop.type}</span>
+        <span className="type">{shop.visited_this_week ? '✓ Visited · ' : ''}{shop.type}</span>
       </div>
 
       <p className="reason">
         <span className="tag">{LABELS[shop.reason_key]}</span>
         {detail && <span>{detail}</span>}
       </p>
+      </button>
     </li>
   )
 }

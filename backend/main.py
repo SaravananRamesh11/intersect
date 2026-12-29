@@ -5,7 +5,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 import priority
 import shops
-from db import connect
+import visits
+from db import connect, demo_date
 
 app = FastAPI(title="BDM field tool")
 app.add_middleware(
@@ -15,11 +16,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-
-def demo_date(conn):
-    """The only "today" used by business rules. Never the system date."""
-    return conn.execute("SELECT value FROM settings WHERE key = 'demo_date'").fetchone()["value"]
+app.include_router(visits.router)
 
 
 @app.get("/api/health")
@@ -48,7 +45,7 @@ def bdm_shops(code: str):
         bdm = conn.execute("SELECT territory FROM bdms WHERE code = %s", (code,)).fetchone()
         if not bdm:
             raise HTTPException(404, "Unknown BDM")
-        rows = shops.for_town(conn, bdm["territory"])
         today = demo_date(conn)
+        rows = shops.for_town(conn, bdm["territory"], today)
     everything = priority.ranked(rows)
     return {"demo_date": today, "today": priority.todays_list(rows), "all": everything}

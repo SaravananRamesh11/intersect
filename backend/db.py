@@ -1,5 +1,6 @@
 """Database connection. DATABASE_URL comes from the environment or the root .env file."""
 import os
+from datetime import date
 from pathlib import Path
 
 import psycopg
@@ -14,3 +15,9 @@ def connect():
     if not url:
         raise SystemExit("DATABASE_URL is not set. Copy .env.example to .env and fill it in.")
     return psycopg.connect(url, row_factory=dict_row)
+
+
+def demo_date(conn) -> date:
+    """The only "today" used by business rules. Never the system date."""
+    row = conn.execute("SELECT value FROM settings WHERE key = 'demo_date'").fetchone()
+    return date.fromisoformat(row["value"])

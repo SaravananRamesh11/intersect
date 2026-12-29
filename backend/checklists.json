@@ -1,0 +1,20 @@
+{
+  "items": {
+    "last_month": {"label": "Last month", "kind": "performance"},
+    "holding_back": {"label": "What is holding them back?", "hint": "Stock, credit, competition, scheme…", "kind": "text"},
+    "walk_ins": {"label": "Walk-ins", "hint": "What would bring more people in?", "kind": "text"},
+    "grow_sales": {"label": "Grow sales", "hint": "What would sell more?", "kind": "text"},
+    "grow_sales_help": {"label": "Grow sales", "hint": "What would sell more?", "kind": "text_help"},
+    "our_help": {"label": "Our help", "kind": "help"},
+    "collect": {"label": "Collect", "kind": "collect"},
+    "next_order": {"label": "Next order", "kind": "order"}
+  },
+  "types": {
+    "General Trade": ["last_month", "holding_back", "our_help", "collect", "next_order"],
+    "Mobile Specialist": ["last_month", "holding_back", "our_help", "collect", "next_order"],
+    "Premium Reseller": ["last_month", "walk_ins", "grow_sales_help", "collect", "next_order"],
+    "Multi-Yard": ["last_month", "grow_sales", "our_help", "collect", "next_order"]
+  },
+  "help_types": ["Display stand", "Send stock", "Scheme or offer", "Staff training", "Other"],
+  "unconfirmed_reasons": ["Owner away", "No phone", "No signal", "Owner disagrees", "Other"]
+}
