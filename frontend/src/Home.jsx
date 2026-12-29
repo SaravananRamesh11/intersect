@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from './api.js'
 import { formatDate } from './format.js'
 import ShopCard from './ShopCard.jsx'
+import Switch from './Switch.jsx'
 
 export function Skeleton() {
   return (
@@ -12,7 +13,7 @@ export function Skeleton() {
   )
 }
 
-export default function Home({ code, onChoose, onOpen }) {
+export default function Home({ code, go, onChoose, onOpen }) {
   const [meta, setMeta] = useState(null)
   const [data, setData] = useState(null)
   const [showAll, setShowAll] = useState(false)
@@ -58,6 +59,7 @@ export default function Home({ code, onChoose, onOpen }) {
     <>
       <header className="appbar">
         <div className="wrap">
+          <Switch side="bdm" go={go} />
           <p className="eyebrow">{meta ? formatDate(meta.demo_date) : 'Field visits'}</p>
           <h1>{showAll ? 'All my shops' : "Today's shops"}</h1>
           <select value={code} aria-label="BDM" disabled={!meta}

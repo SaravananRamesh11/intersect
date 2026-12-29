@@ -3,6 +3,7 @@ import os
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
+import manager
 import priority
 import shops
 import visits
@@ -17,6 +18,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(visits.router)
+app.include_router(manager.router)
 
 
 @app.get("/api/health")

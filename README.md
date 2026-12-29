@@ -2,7 +2,7 @@
 
 A phone-first web tool for the twelve BDMs: who to visit today, what to talk about, what was agreed, and proof that the visit happened.
 
-**Status:** data cleaning, the daily shop list, the visit screen, dues, the owner code and follow-up of agreed help are built. The manager view is being built next.
+**Status:** the BDM flow (daily list, visit, dues, owner code, follow-up) and a read-only manager view are built.
 
 ## Live link
 
@@ -24,6 +24,14 @@ Tap a shop to record the visit: the checklist for that type, any help agreed, mo
 **The date.** The demo starts on 3 August and moves one day for each real day. **Next day** skips ahead, so you can see carry-over, overdue help and overdue payments straight away. It changes the date for everyone using the app. A real version would use the calendar and have no button.
 
 The code lasts 10 minutes and allows 3 tries, and changing any detail cancels it. What you type is kept on the phone until the visit is saved, so a lost signal does not lose it. Because this is a demo, the code is sent back to the BDM's screen for the popup; a real build would send it only to the owner.
+
+## The manager view
+
+Switch to **Manager** at the top. It is read only.
+
+- **All BDMs:** shops visited out of shops listed this week, quiet shops not yet visited (billed before, nothing in July) and agreed help not done. "Needs attention" lists overdue help, overdue payments and unconfirmed visits.
+- **One BDM:** quiet and unvisited shops first, then falling ones. Tap a shop to see what was entered, beside what the old visit log held.
+- Possible duplicate entries are listed at the bottom.
 
 ## Run it locally
 
