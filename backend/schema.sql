@@ -76,7 +76,9 @@ CREATE TABLE promises (
     help        text NOT NULL,
     note        text,
     due_date    date NOT NULL,
-    status      text NOT NULL DEFAULT 'open'
+    status      text NOT NULL DEFAULT 'open',  -- open, done, not_done
+    reason      text,                          -- why it was not done
+    closed_on   date
 );
 
 CREATE TABLE dues (

@@ -22,11 +22,22 @@ app.include_router(visits.router)
 @app.get("/api/health")
 def health():
     with connect() as conn:
-        return conn.execute("""
-            SELECT (SELECT value FROM settings WHERE key = 'demo_date') AS demo_date,
-                   (SELECT count(*) FROM bdms) AS bdms,
+        counts = conn.execute("""
+            SELECT (SELECT count(*) FROM bdms) AS bdms,
                    (SELECT count(*) FROM outlets WHERE duplicate_of IS NULL) AS outlets
         """).fetchone()
+        return {"demo_date": demo_date(conn), **counts}
+
+
+@app.post("/api/next-day")
+def next_day():
+    """Demo only: skip "today" forward one day, for everyone using the app."""
+    with connect() as conn:
+        conn.execute("""
+            UPDATE settings SET value = (value::date + 1)::text
+            WHERE key = 'demo_date'
+        """)
+        return {"demo_date": demo_date(conn)}
 
 
 @app.get("/api/bdms")

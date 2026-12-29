@@ -2,7 +2,7 @@
 
 A phone-first web tool for the twelve BDMs: who to visit today, what to talk about, what was agreed, and proof that the visit happened.
 
-**Status:** data cleaning, the daily shop list, the visit screen, dues and the owner code are built. Following up agreed help and the manager view are being built next.
+**Status:** data cleaning, the daily shop list, the visit screen, dues, the owner code and follow-up of agreed help are built. The manager view is being built next.
 
 ## Live link
 
@@ -18,6 +18,10 @@ Tap a shop to record the visit: the checklist for that type, any help agreed, mo
 
 - **Send code to owner.** Every checklist field must be filled in first (0 is fine where there is no order or collection). A popup stands in for the SMS. Enter the code it shows, and the visit is saved as **Confirmed**.
 - **Save as Unconfirmed**, with a reason.
+
+**Follow-up.** Help agreed earlier shows at the top of the next visit. Mark it done, or not done with a reason and a new date. Past its date it shows as overdue and the shop returns to the list.
+
+**The date.** The demo starts on 3 August and moves one day for each real day. **Next day** skips ahead, so you can see carry-over, overdue help and overdue payments straight away. It changes the date for everyone using the app. A real version would use the calendar and have no button.
 
 The code lasts 10 minutes and allows 3 tries, and changing any detail cancels it. What you type is kept on the phone until the visit is saved, so a lost signal does not lose it. Because this is a demo, the code is sent back to the BDM's screen for the popup; a real build would send it only to the owner.
 
@@ -68,7 +72,7 @@ npm run dev                   # http://localhost:5173
 
 ## Assumptions
 
-- "Today" in the demo is Monday 3 August 2026. The data ends in July, and 1 August is a Saturday.
+- "Today" in the demo starts at Monday 3 August 2026, because the data ends in July and 1 August is a Saturday.
 - A missing billing month means zero.
 - Billing decides whether a shop is active. The Status column often disagrees with it, so it is ignored.
 

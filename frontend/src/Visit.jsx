@@ -5,7 +5,7 @@ import { Skeleton } from './Home.jsx'
 import { store } from './store.js'
 
 const EMPTY = {
-  answers: {}, agreed: null, help_type: '', help_other: '', help_due: '', help_note: '',
+  answers: {}, followups: {}, agreed: null, help_type: '', help_other: '', help_due: '', help_note: '',
   collected: '', phones: '', order_value: '', paid_now: '',
 }
 
@@ -19,6 +19,12 @@ function toDraft(form, bdm, outlet) {
     help: form.agreed
       ? { type: form.help_type, other: form.help_other, due_date: form.help_due, note: form.help_note }
       : null,
+    followups: Object.entries(form.followups)
+      .filter(([, f]) => f.done !== undefined)
+      .map(([id, f]) => ({
+        promise_id: Number(id), done: f.done,
+        reason: f.done ? '' : f.reason || '', new_date: f.done ? null : f.new_date || null,
+      })),
     collected: number(form.collected),
     phones: number(form.phones),
     order_value: number(form.order_value),
@@ -28,10 +34,26 @@ function toDraft(form, bdm, outlet) {
 
 const Problem = ({ text }) => (text ? <p className="problem">{text}</p> : null)
 
+// "Not done" needs a reason and a new date.
+function followUpProblems(id, f, today) {
+  const found = {}
+  if (f.done === false) {
+    if (!f.reason?.trim()) found[`reason-${id}`] = 'Say why it was not done.'
+    if (!f.new_date) found[`date-${id}`] = 'Choose a new date.'
+    else if (f.new_date < today) found[`date-${id}`] = 'The date cannot be in the past.'
+  }
+  return found
+}
+
 // Everything that must be filled in before a code goes to the owner.
 // Returns { field: message }; an empty object means ready.
 function findProblems(form, info) {
   const found = {}
+  for (const p of info.promises) {
+    const f = form.followups[p.id] || {}
+    if (f.done === undefined) found[`done-${p.id}`] = 'Mark it done or not done.'
+    Object.assign(found, followUpProblems(p.id, f, info.demo_date))
+  }
   for (const item of info.checklist) {
     const typed = item.key !== 'last_month' && (item.kind === 'text' || item.kind === 'text_help')
     if (typed && !form.answers[item.key]?.trim()) found[item.key] = 'Write a short note.'
@@ -67,6 +89,48 @@ function Amount({ label, value, onChange, disabled, problem }) {
         aria-invalid={!!problem} onChange={(e) => onChange(e.target.value.replace(/\D/g, ''))} />
       <Problem text={problem} />
     </label>
+  )
+}
+
+// Help agreed on an earlier visit. It is not one of the five checklist items.
+function FollowUp({ promise, form, set, today, problems }) {
+  const f = form.followups[promise.id] || {}
+  const update = (changes) => set({ followups: { ...form.followups, [promise.id]: { ...f, ...changes } } })
+  const overdue = promise.due_date < today
+
+  return (
+    <section className="card section earlier">
+      <p className="eyebrow-dark">Agreed earlier</p>
+      <h2>{promise.help}</h2>
+      <p className="hint">
+        Due {formatDate(promise.due_date, { day: 'numeric', month: 'short' })}
+        {overdue && <span className="overdue-tag">Overdue</span>}
+        {promise.note && ` · ${promise.note}`}
+      </p>
+      {promise.reason && <p className="hint">Last time not done: {promise.reason}</p>}
+      <div className="segmented">
+        {[['Done', true], ['Not done', false]].map(([text, value]) => (
+          <button key={text} type="button" className={f.done === value ? 'on' : ''}
+            aria-pressed={f.done === value} onClick={() => update({ done: value })}>{text}</button>
+        ))}
+      </div>
+      <Problem text={problems[`done-${promise.id}`]} />
+      {f.done === false && (
+        <>
+          <label className="field">
+            <span>Why not?</span>
+            <input value={f.reason || ''} maxLength={200} onChange={(e) => update({ reason: e.target.value })} />
+            <Problem text={problems[`reason-${promise.id}`]} />
+          </label>
+          <label className="field">
+            <span>New date</span>
+            <input type="date" value={f.new_date || ''} min={today}
+              onChange={(e) => update({ new_date: e.target.value })} />
+            <Problem text={problems[`date-${promise.id}`]} />
+          </label>
+        </>
+      )}
+    </section>
   )
 }
 
@@ -179,6 +243,7 @@ function Item({ item, number: n, form, set, info, problems }) {
         <>
           <p className="hint">
             {info.due ? `${rupees(info.due)} due from orders in this app.` : 'Nothing due from orders in this app.'}
+            {info.overdue > 0 && <span className="overdue-tag">{rupees(info.overdue)} overdue</span>}
           </p>
           <Amount label="Due collected (₹)" value={form.collected} disabled={!info.due}
             onChange={(v) => set({ collected: v })} problem={problems.collected} />
@@ -246,6 +311,13 @@ export default function Visit({ bdm, outlet, onBack }) {
   }
 
   function ready() {
+    const unfinished = Object.entries(form.followups)
+      .some(([id, f]) => Object.keys(followUpProblems(id, f, info.demo_date)).length)
+    if (unfinished) {
+      setChecked(true)
+      setError('For help not done, give the reason and a new date.')
+      return false
+    }
     if (form.agreed && (!form.help_type || !form.help_due)) {
       setError('Choose the help and the date it will be done by.')
       return false
@@ -325,10 +397,9 @@ export default function Visit({ bdm, outlet, onBack }) {
 
         {info && !result && !info.saved && (
           <>
-            {info.promises.map((p, i) => (
-              <p key={i} className="card open-help">
-                Agreed earlier: <strong>{p.help}</strong> by {formatDate(p.due_date, { day: 'numeric', month: 'short' })}
-              </p>
+            {info.promises.map((p) => (
+              <FollowUp key={p.id} promise={p} form={form} set={set} today={info.demo_date}
+                problems={problems} />
             ))}
 
             {info.checklist.map((item, i) => (

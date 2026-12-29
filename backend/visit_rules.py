@@ -1,5 +1,17 @@
 """Money and date rules for a visit. Pure functions."""
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
+
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def real_today() -> date:
+    """The calendar date in India, wherever the server is."""
+    return datetime.now(IST).date()
+
+
+def current_date(start: date, anchor: date, now: date) -> date:
+    """Demo "today": the stored date plus the real days passed since the anchor."""
+    return start + (now - anchor)
 
 
 def rupees(amount: int) -> str:

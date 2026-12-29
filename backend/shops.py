@@ -18,8 +18,12 @@ SELECT o.code, o.name, o.type, o.owner_name,
                WHERE d.outlet_code = o.code AND d.remaining > 0
                  AND d.pay_by < %(today)s) AS overdue_due,
        (SELECT p.help FROM promises p
-        WHERE p.outlet_code = o.code AND p.status <> 'done' AND p.due_date < %(today)s
-        ORDER BY p.due_date LIMIT 1) AS help_not_done
+        WHERE p.outlet_code = o.code
+          AND (p.status = 'not_done' OR (p.status = 'open' AND p.due_date < %(today)s))
+        ORDER BY p.due_date LIMIT 1) AS help_not_done,
+       EXISTS (SELECT 1 FROM promises p
+               WHERE p.outlet_code = o.code AND p.status <> 'done'
+                 AND p.due_date < %(today)s) AS help_overdue
 FROM outlets o
 LEFT JOIN billing b ON b.outlet_code = o.code
 WHERE o.town = %(town)s AND o.duplicate_of IS NULL
@@ -28,7 +32,4 @@ GROUP BY o.code
 
 
 def for_town(conn, town, today):
-    rows = conn.execute(QUERY, {"town": town, "today": today, "week": week_start(today)}).fetchall()
-    for row in rows:
-        row["help_overdue"] = row["help_not_done"] is not None
-    return rows
+    return conn.execute(QUERY, {"town": town, "today": today, "week": week_start(today)}).fetchall()

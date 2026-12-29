@@ -3,6 +3,7 @@ from pathlib import Path
 
 import clean
 from db import connect
+from visit_rules import real_today
 
 DEMO_START = "2026-08-03"  # a Monday; the data ends in July 2026
 
@@ -27,7 +28,8 @@ def main():
         cur.execute((Path(__file__).parent / "schema.sql").read_text(encoding="utf-8"))
         for table, rows in tables.items():
             insert(cur, table, rows)
-        cur.execute("INSERT INTO settings (key, value) VALUES ('demo_date', %s)", (DEMO_START,))
+        cur.executemany("INSERT INTO settings (key, value) VALUES (%s, %s)",
+                        [("demo_date", DEMO_START), ("anchor_date", str(real_today()))])
         for table in tables:
             cur.execute(f"SELECT count(*) AS n FROM {table}")
             print(f"{table:10} {cur.fetchone()['n']}")

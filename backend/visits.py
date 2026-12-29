@@ -25,11 +25,19 @@ class Help(BaseModel):
     note: str = Field("", max_length=500)
 
 
+class FollowUp(BaseModel):
+    promise_id: int
+    done: bool
+    reason: str = Field("", max_length=200)
+    new_date: date | None = None
+
+
 class Draft(BaseModel):
     bdm_code: str
     outlet_code: str
     answers: dict[str, str] = {}
     help: Help | None = None
+    followups: list[FollowUp] = []
     collected: int = MONEY
     phones: int = Field(0, ge=0, le=10_000)
     order_value: int = MONEY
@@ -61,6 +69,13 @@ def open_dues(conn, outlet_code):
         (outlet_code,)).fetchall()
 
 
+def open_promises(conn, outlet_code):
+    return conn.execute(
+        "SELECT id, help, note, due_date, status, reason FROM promises "
+        "WHERE outlet_code = %s AND status <> 'done' ORDER BY due_date, id",
+        (outlet_code,)).fetchall()
+
+
 def keys_for(outlet_type, kind):
     return [k for k in CONFIG["types"][outlet_type] if CONFIG["items"][k]["kind"] in kind]
 
@@ -82,6 +97,16 @@ def check(conn, draft, outlet, today):
             bad("Describe the other help.")
         if draft.help.due_date < today:
             bad("The help date cannot be in the past.")
+    open_ids = {p["id"] for p in open_promises(conn, outlet["code"])}
+    answered = [f.promise_id for f in draft.followups]
+    if len(set(answered)) != len(answered) or set(answered) - open_ids:
+        bad("The earlier help has changed. Reload this shop.", 409)
+    for f in draft.followups:
+        if not f.done:
+            if not f.reason.strip():
+                bad("Say why the help was not done.")
+            if not f.new_date or f.new_date < today:
+                bad("Choose a new date for the help, today or later.")
     if (draft.phones == 0) != (draft.order_value == 0):
         bad("Enter both the number of phones and the order value.")
     if draft.paid_now > draft.order_value:
@@ -126,9 +151,10 @@ def visit_screen(bdm_code: str, outlet_code: str):
                 "history": [units.get(f"2026-{m:02}", 0) for m in range(2, 8)],  # Feb to Jul
             },
             "due": sum(d["remaining"] for d in open_dues(conn, outlet_code)),
-            "promises": conn.execute(
-                "SELECT help, due_date FROM promises WHERE outlet_code = %s AND status <> 'done' "
-                "ORDER BY due_date", (outlet_code,)).fetchall(),
+            "overdue": conn.execute(
+                "SELECT COALESCE(SUM(remaining), 0)::bigint AS n FROM dues "
+                "WHERE outlet_code = %s AND pay_by < %s", (outlet_code, today)).fetchone()["n"],
+            "promises": open_promises(conn, outlet_code),
             "checklist": [{"key": k, **CONFIG["items"][k]} for k in CONFIG["types"][outlet["type"]]],
             "help_types": CONFIG["help_types"],
             "reasons": CONFIG["unconfirmed_reasons"],
@@ -148,6 +174,9 @@ def send_code(draft: Draft):
             if not draft.answers.get(key, "").strip():
                 bad(f"Fill in \"{CONFIG['items'][key]['label']}\" before sending the code.")
         money = check(conn, draft, outlet, today)
+        earlier = {p["id"]: p["help"] for p in open_promises(conn, outlet["code"])}
+        if set(earlier) - {f.promise_id for f in draft.followups}:
+            bad("Mark the earlier help as done or not done before sending the code.")
         code = f"{secrets.randbelow(10_000):04}"
         conn.execute("UPDATE owner_codes SET used = true WHERE outlet_code = %s", (outlet["code"],))
         row = conn.execute("""
@@ -159,6 +188,9 @@ def send_code(draft: Draft):
     lines = []
     if keys_for(outlet["type"], ("text",)).count("holding_back"):
         lines.append(["Holding back", draft.answers.get("holding_back") or "Not noted"])
+    for f in draft.followups:
+        lines.append([f"Earlier: {earlier[f.promise_id]}",
+                      "Done" if f.done else f"Not done, now {f.new_date:%d %b}"])
     lines.append(["Help agreed", f"{help_label(draft.help)} by {draft.help.due_date:%d %b}"
                   if draft.help else "No help agreed"])
     lines.append(["Due collected", f"{rupees(draft.collected)}"])
@@ -225,6 +257,14 @@ def save_visit(body: Save):
                 INSERT INTO dues (visit_id, outlet_code, amount, remaining, pay_by)
                 VALUES (%s, %s, %s, %s, %s)
             """, (visit_id, outlet["code"], money["new_due"], money["new_due"], money["pay_by"]))
+        for f in draft.followups:
+            if f.done:
+                conn.execute("UPDATE promises SET status = 'done', closed_on = %s WHERE id = %s",
+                             (today, f.promise_id))
+            else:
+                conn.execute(
+                    "UPDATE promises SET status = 'not_done', reason = %s, due_date = %s WHERE id = %s",
+                    (f.reason.strip(), f.new_date, f.promise_id))
         if draft.help:
             conn.execute("""
                 INSERT INTO promises (visit_id, outlet_code, bdm_code, help, note, due_date)

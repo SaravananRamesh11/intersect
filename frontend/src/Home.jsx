@@ -18,6 +18,7 @@ export default function Home({ code, onChoose, onOpen }) {
   const [showAll, setShowAll] = useState(false)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
+  const [moving, setMoving] = useState(false)
 
   useEffect(() => {
     setError('')
@@ -33,6 +34,18 @@ export default function Home({ code, onChoose, onOpen }) {
       .catch((e) => current && setError(e.message))
     return () => { current = false }
   }, [code, attempt])
+
+  async function nextDay() {
+    setMoving(true)
+    setError('')
+    try {
+      await api('/api/next-day', {})
+      setAttempt((n) => n + 1) // reload the date and the list
+    } catch (e) {
+      setError(e.message)
+    }
+    setMoving(false)
+  }
 
   function toggle() {
     setShowAll(!showAll)
@@ -85,6 +98,14 @@ export default function Home({ code, onChoose, onOpen }) {
               {showAll ? "Back to today's shops" : `All my shops (${data.all.length})`}
             </button>
           </>
+        )}
+        {meta && !error && (
+          <div className="demo-box">
+            <p>Demo only: the date moves by itself each day. Skip ahead here, for everyone.</p>
+            <button className="button" disabled={moving} onClick={nextDay}>
+              {moving ? 'Moving…' : 'Next day →'}
+            </button>
+          </div>
         )}
       </main>
     </>
