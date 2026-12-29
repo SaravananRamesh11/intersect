@@ -4,6 +4,12 @@ A phone-first web tool for the twelve BDMs: who to visit today, what to talk abo
 
 **Status:** data loading and cleaning, and the app skeleton, are built. The screens described under "Design decisions" are being built next.
 
+## Live link
+
+https://intersect-bdm-sable.vercel.app
+
+The first load can take about a minute, because the free server sleeps when idle.
+
 ## Run it locally
 
 You need Python 3.13, Node 20.19 or newer, and a PostgreSQL database (I use Neon).
