@@ -160,3 +160,6 @@ input:disabled { background: var(--bg); }
 .phone dl { margin-bottom: 14px; }
 .big-code { font-size: 2.6rem; font-weight: 800; letter-spacing: 0.3em; text-align: center; margin-bottom: 14px; }
 .performance .detail { margin-top: 4px; font-size: 0.85rem; color: var(--muted); }
+.problem { color: #b3261e; font-size: 0.8rem; font-weight: 600; margin-top: 4px; }
+.help > .problem { margin: -4px 0 10px; }
+[aria-invalid="true"] { border-color: #b3261e; }

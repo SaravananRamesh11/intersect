@@ -5,7 +5,7 @@ import { Skeleton } from './Home.jsx'
 import { store } from './store.js'
 
 const EMPTY = {
-  answers: {}, agreed: false, help_type: '', help_other: '', help_due: '', help_note: '',
+  answers: {}, agreed: null, help_type: '', help_other: '', help_due: '', help_note: '',
   collected: '', phones: '', order_value: '', paid_now: '',
 }
 
@@ -26,17 +26,51 @@ function toDraft(form, bdm, outlet) {
   }
 }
 
-function Amount({ label, value, onChange, disabled }) {
+const Problem = ({ text }) => (text ? <p className="problem">{text}</p> : null)
+
+// Everything that must be filled in before a code goes to the owner.
+// Returns { field: message }; an empty object means ready.
+function findProblems(form, info) {
+  const found = {}
+  for (const item of info.checklist) {
+    const typed = item.key !== 'last_month' && (item.kind === 'text' || item.kind === 'text_help')
+    if (typed && !form.answers[item.key]?.trim()) found[item.key] = 'Write a short note.'
+    if (item.kind === 'help' || item.kind === 'text_help') {
+      if (form.agreed === null) found.agreed = 'Choose Yes or No.'
+      if (form.agreed) {
+        if (!form.help_type) found.help_type = 'Choose the help.'
+        if (form.help_type === 'Other' && !form.help_other.trim()) found.help_other = 'Describe the help.'
+        if (!form.help_due) found.help_due = 'Choose a date.'
+        else if (form.help_due < info.demo_date) found.help_due = 'The date cannot be in the past.'
+      }
+    }
+  }
+  if (info.due && form.collected === '') found.collected = 'Enter the amount, or 0 if nothing was collected.'
+  else if (number(form.collected) > info.due) found.collected = `Only ${rupees(info.due)} is due.`
+
+  if (form.phones === '') found.phones = 'Enter a number, or 0.'
+  if (form.order_value === '') found.order_value = 'Enter an amount, or 0.'
+  if (form.phones !== '' && form.order_value !== '') {
+    if (number(form.phones) && !number(form.order_value)) found.order_value = 'Enter the value of this order.'
+    if (!number(form.phones) && number(form.order_value)) found.phones = 'Enter how many phones.'
+  }
+  if (number(form.order_value) && form.paid_now === '') found.paid_now = 'Enter the amount, or 0.'
+  else if (number(form.paid_now) > number(form.order_value)) found.paid_now = 'Cannot be more than the order value.'
+  return found
+}
+
+function Amount({ label, value, onChange, disabled, problem }) {
   return (
     <label className="field">
       <span>{label}</span>
-      <input inputMode="numeric" value={value} disabled={disabled} placeholder="0" maxLength={9}
-        onChange={(e) => onChange(e.target.value.replace(/\D/g, ''))} />
+      <input inputMode="numeric" value={value} disabled={disabled} placeholder={disabled ? "0" : "0 if none"} maxLength={9}
+        aria-invalid={!!problem} onChange={(e) => onChange(e.target.value.replace(/\D/g, ''))} />
+      <Problem text={problem} />
     </label>
   )
 }
 
-function HelpFields({ form, set, types, today }) {
+function HelpFields({ form, set, types, today, problems }) {
   return (
     <div className="help">
       <p className="question">Did you agree on any help?</p>
@@ -46,6 +80,7 @@ function HelpFields({ form, set, types, today }) {
             aria-pressed={form.agreed === value} onClick={() => set({ agreed: value })}>{text}</button>
         ))}
       </div>
+      <Problem text={problems.agreed} />
       {form.agreed && (
         <>
           <label className="field">
@@ -54,18 +89,21 @@ function HelpFields({ form, set, types, today }) {
               <option value="">Choose</option>
               {types.map((t) => <option key={t}>{t}</option>)}
             </select>
+            <Problem text={problems.help_type} />
           </label>
           {form.help_type === 'Other' && (
             <label className="field">
               <span>Describe it</span>
               <input value={form.help_other} maxLength={200}
                 onChange={(e) => set({ help_other: e.target.value })} />
+              <Problem text={problems.help_other} />
             </label>
           )}
           <label className="field">
             <span>Done by</span>
             <input type="date" value={form.help_due} min={today}
               onChange={(e) => set({ help_due: e.target.value })} />
+            <Problem text={problems.help_due} />
           </label>
           <label className="field">
             <span>Note (optional)</span>
@@ -120,7 +158,7 @@ function Performance({ june, july, history }) {
   )
 }
 
-function Item({ item, number: n, form, set, info }) {
+function Item({ item, number: n, form, set, info, problems }) {
   // Decided by the key, so it is never a text box, whatever the server sends.
   const performance = item.key === 'last_month'
   const text = !performance && (item.kind === 'text' || item.kind === 'text_help')
@@ -130,11 +168,12 @@ function Item({ item, number: n, form, set, info }) {
       {performance && <Performance june={info.outlet.june} july={info.outlet.july} history={info.outlet.history} />}
       {text && (
         <textarea rows={2} maxLength={500} placeholder={item.hint} aria-label={item.label}
-          value={form.answers[item.key] || ''}
+          aria-invalid={!!problems[item.key]} value={form.answers[item.key] || ''}
           onChange={(e) => set({ answers: { ...form.answers, [item.key]: e.target.value } })} />
       )}
+      {text && <Problem text={problems[item.key]} />}
       {(item.kind === 'help' || item.kind === 'text_help') && (
-        <HelpFields form={form} set={set} types={info.help_types} today={info.demo_date} />
+        <HelpFields form={form} set={set} types={info.help_types} today={info.demo_date} problems={problems} />
       )}
       {item.kind === 'collect' && (
         <>
@@ -142,14 +181,14 @@ function Item({ item, number: n, form, set, info }) {
             {info.due ? `${rupees(info.due)} due from orders in this app.` : 'Nothing due from orders in this app.'}
           </p>
           <Amount label="Due collected (₹)" value={form.collected} disabled={!info.due}
-            onChange={(v) => set({ collected: v })} />
+            onChange={(v) => set({ collected: v })} problem={problems.collected} />
         </>
       )}
       {item.kind === 'order' && (
         <div className="grid">
-          <Amount label="Phones ordered" value={form.phones} onChange={(v) => set({ phones: v })} />
-          <Amount label="Order value (₹)" value={form.order_value} onChange={(v) => set({ order_value: v })} />
-          <Amount label="Paid now (₹)" value={form.paid_now} onChange={(v) => set({ paid_now: v })} />
+          <Amount label="Phones ordered" value={form.phones} onChange={(v) => set({ phones: v })} problem={problems.phones} />
+          <Amount label="Order value (₹)" value={form.order_value} onChange={(v) => set({ order_value: v })} problem={problems.order_value} />
+          <Amount label="Paid now (₹)" value={form.paid_now} onChange={(v) => set({ paid_now: v })} problem={problems.paid_now} />
           <p className="total">
             <span>New due</span>
             <strong>{rupees(Math.max(0, number(form.order_value) - number(form.paid_now)))}</strong>
@@ -169,6 +208,7 @@ export default function Visit({ bdm, outlet, onBack }) {
   const [reason, setReason] = useState('')
   const [askReason, setAskReason] = useState(false)
   const [error, setError] = useState('')
+  const [checked, setChecked] = useState(false) // show problems after the first try
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState(null)
 
@@ -213,8 +253,17 @@ export default function Visit({ bdm, outlet, onBack }) {
     return true
   }
 
+  const problems = checked && info ? findProblems(form, info) : {}
+
   function sendCode() {
-    if (!ready()) return
+    setChecked(true)
+    const count = Object.keys(findProblems(form, info)).length
+    if (count) {
+      setError(`Fill in ${count} more ${count === 1 ? 'field' : 'fields'} before sending the code.`)
+      // wait for the messages to appear, then go to the first one
+      setTimeout(() => document.querySelector('.problem')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 0)
+      return
+    }
     run(async () => {
       setMessage(await api('/api/visits/code', toDraft(form, bdm, outlet)))
       setCode('')
@@ -283,7 +332,8 @@ export default function Visit({ bdm, outlet, onBack }) {
             ))}
 
             {info.checklist.map((item, i) => (
-              <Item key={item.key} item={item} number={i + 1} form={form} set={set} info={info} />
+              <Item key={item.key} item={item} number={i + 1} form={form} set={set} info={info}
+                problems={problems} />
             ))}
 
             <section className="card section">

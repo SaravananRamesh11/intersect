@@ -143,6 +143,10 @@ def send_code(draft: Draft):
         if not outlet["phone"]:
             bad("No phone number for this owner. Save as Unconfirmed.")
         today = demo_date(conn)
+        # A code is only sent for a complete checklist. (Unconfirmed saves are never blocked.)
+        for key in keys_for(outlet["type"], ("text", "text_help")):
+            if not draft.answers.get(key, "").strip():
+                bad(f"Fill in \"{CONFIG['items'][key]['label']}\" before sending the code.")
         money = check(conn, draft, outlet, today)
         code = f"{secrets.randbelow(10_000):04}"
         conn.execute("UPDATE owner_codes SET used = true WHERE outlet_code = %s", (outlet["code"],))

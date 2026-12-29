@@ -16,7 +16,7 @@ Choose your name to see today's seven shops, each with the reason it is there. "
 
 Tap a shop to record the visit: the checklist for that type, any help agreed, money collected and the next order. Then either:
 
-- **Send code to owner.** A popup stands in for the SMS. Enter the code it shows, and the visit is saved as **Confirmed**.
+- **Send code to owner.** Every checklist field must be filled in first (0 is fine where there is no order or collection). A popup stands in for the SMS. Enter the code it shows, and the visit is saved as **Confirmed**.
 - **Save as Unconfirmed**, with a reason.
 
 The code lasts 10 minutes and allows 3 tries, and changing any detail cancels it. What you type is kept on the phone until the visit is saved, so a lost signal does not lose it. Because this is a demo, the code is sent back to the BDM's screen for the popup; a real build would send it only to the owner.
