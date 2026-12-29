@@ -2,13 +2,17 @@
 
 A phone-first web tool for the twelve BDMs: who to visit today, what to talk about, what was agreed, and proof that the visit happened.
 
-**Status:** data loading and cleaning, and the app skeleton, are built. The screens described under "Design decisions" are being built next.
+**Status:** data cleaning and the BDM's daily shop list are built. The visit screen, agreed help, the owner code and the manager view are being built next.
 
 ## Live link
 
 https://intersect-bdm-sable.vercel.app
 
 The first load can take about a minute, because the free server sleeps when idle.
+
+## Using it
+
+Choose your name to see today's seven shops, each with the reason it is there. "All my shops" shows the whole territory in the same order.
 
 ## Run it locally
 
@@ -20,6 +24,8 @@ pip install -r backend/requirements.txt
 python backend/load.py        # creates the tables and loads data/ (wipes and reloads)
 uvicorn main:app --app-dir backend --port 8000
 ```
+
+To test the ranking rules: `python -m unittest discover -s backend`
 
 In a second terminal:
 
